@@ -1,0 +1,1 @@
+<?php require_once 'functions.php'; require_admin(); if($_SERVER['REQUEST_METHOD']!=='POST') redirect('admin.php'); verify_csrf(); $s=db()->prepare("UPDATE redemptions SET status='fulfilled' WHERE id=? AND status='pending'"); $s->execute([(int)($_POST['id']??0)]); flash($s->rowCount()?'Redemption marked fulfilled.':'No pending redemption found.'); redirect('admin.php'); ?>

@@ -1,0 +1,6 @@
+<?php require_once 'functions.php'; require_admin();
+if ($_SERVER['REQUEST_METHOD']==='POST') { verify_csrf(); $name=trim($_POST['name']??''); $desc=trim($_POST['description']??''); $cost=(int)($_POST['points_cost']??0); if($name!=='' && $cost>0){$s=db()->prepare('INSERT INTO rewards(name,description,points_cost) VALUES(?,?,?)');$s->execute([$name,$desc,$cost]);flash('Reward added.');}else flash('Enter a reward name and positive point cost.');redirect('manage_rewards.php');}
+$rows=db()->query('SELECT * FROM rewards ORDER BY id DESC')->fetchAll(); page_start('Manage Rewards'); ?>
+<h2>Manage rewards</h2><form method="post" class="card p-3 mb-4"><input type="hidden" name="csrf" value="<?=e(csrf_token())?>"><input class="form-control mb-2" name="name" placeholder="Reward name" required><textarea class="form-control mb-2" name="description" placeholder="Description"></textarea><input class="form-control mb-2" type="number" name="points_cost" min="1" placeholder="Points cost" required><button class="btn btn-primary">Add reward</button></form>
+<table class="table"><tr><th>Reward</th><th>Points</th><th>Active</th></tr><?php foreach($rows as $r): ?><tr><td><?=e($r['name'])?></td><td><?=$r['points_cost']?></td><td><?=$r['active']?'Yes':'No'?></td></tr><?php endforeach; ?></table>
+<?php page_end(); ?>
